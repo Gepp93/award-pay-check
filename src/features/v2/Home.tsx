@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useV2 } from "./store";
 import { liveCheckUrl, usePublicSite } from "./publicSite";
-import { ArrowRight, Calculator, Clock, FileDown, FileSearch, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Calculator, FileDown, Lock, ShieldCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import SEO from "@/components/SEO";
 import { INDUSTRIES, type IndustryId } from "./industries";
@@ -135,20 +135,6 @@ export default function V2Home() {
           <p className="mt-6 text-xs opacity-75">These figures are money the Fair Work Ombudsman recovered — not the total currently owed to Australian workers. Sources:{" "}
             <a className="underline" href="https://www.fairwork.gov.au/newsroom/media-releases/2025-media-releases/october-2025/20251029-annual-report-2024-25-media-release" target="_blank" rel="noreferrer">FWO media release, 29 Oct 2025</a>{" · "}
             <a className="underline" href="https://www.fairwork.gov.au/sites/default/files/2025-10/office-of-the-fair-work-ombudsman-2024-25-annual-report.pdf" target="_blank" rel="noreferrer">FWO Annual Report 2024–25 (PDF)</a></p>
-        </div>
-      </section>
-
-      {/* Explanation */}
-      <section className="mx-auto max-w-6xl px-4 py-12 md:px-8">
-        <h2 className="text-center text-3xl font-extrabold md:text-4xl">How AwardPay works</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {[[FileSearch, "Choose your industry", "We tailor the questions to the kind of work you do."], [Clock, "Tell us your hours & pay", "Answer a few quick questions or upload your payslip."], [FileSearch, "See what we found", "Compare your pay with award rates, line by line."]].map(([Icon, t, d]: any) => (
-            <div key={t} className="rounded-lg border border-border bg-card p-6 shadow-soft">
-              <Icon className="h-8 w-8 text-primary" />
-              <h3 className="mt-4 text-lg font-bold">{t}</h3>
-              <p className="mt-2 text-ink-2">{d}</p>
-            </div>
-          ))}
         </div>
       </section>
 
