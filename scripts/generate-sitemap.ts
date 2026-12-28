@@ -13,6 +13,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { writeFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { renderSitemap, staticPaths } from "./sitemap";
 
 
 function loadDotEnv() {
@@ -24,18 +25,6 @@ function loadDotEnv() {
     }
   } catch { /* no .env; rely on the environment */ }
 }
-
-const BASE_URL = "https://www.awardpay.com.au";
-
-const staticPaths = [
-  { path: "/", priority: "1.0" },
-  { path: "/why-awardpay", priority: "0.8" },
-  { path: "/how-it-works", priority: "0.8" },
-  { path: "/pricing", priority: "0.8" },
-  { path: "/contact", priority: "0.6" },
-  { path: "/employers", priority: "0.8" },
-  { path: "/check", priority: "0.9" },
-];
 
 async function main() {
   loadDotEnv();
@@ -62,27 +51,11 @@ async function main() {
 
   const awardSlugs = (data || []).map((row) => row.slug as string);
 
-  const urls = [
-    ...staticPaths.map((p) => ({ loc: `${BASE_URL}${p.path}`, priority: p.priority })),
-    ...awardSlugs.map((slug) => ({ loc: `${BASE_URL}/underpaid/${slug}`, priority: "0.7" })),
-  ];
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(
-    (u) => `  <url>
-    <loc>${u.loc}</loc>
-    <priority>${u.priority}</priority>
-  </url>`,
-  )
-  .join("\n")}
-</urlset>
-`;
+  const xml = renderSitemap(awardSlugs);
 
   const outPath = resolve(process.cwd(), "public", "sitemap.xml");
   writeFileSync(outPath, xml, "utf-8");
-  console.log(`Wrote ${urls.length} URLs (${awardSlugs.length} award pages) to ${outPath}`);
+  console.log(`Wrote ${staticPaths.length + awardSlugs.length} URLs (${awardSlugs.length} award pages) to ${outPath}`);
 }
 
 main();

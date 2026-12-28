@@ -33,20 +33,20 @@ const WhyAwardPay = () => {
     "Modern Awards are complex: hundreds of rates, penalties and allowances",
     "Penalties change by the day and the time of day",
     "Small errors in overtime or allowances quietly add up over months",
-    "Most workers never realise they've been short-changed",
+    "A pay difference can be difficult to spot without a line-by-line check",
   ];
   const does = [
-    "Reads your payslip in about a minute",
+    "Helps you review the details on your payslip",
     "Checks it against official Fair Work Commission rates",
-    "Flags any missing penalties, overtime or allowances",
-    "Shows you exactly what you may be owed",
+    "Highlights possible missing penalties, overtime or allowances",
+    "Explains possible differences in your award pay",
   ];
 
   return (
     <div className="ap-marketing">
       <SEO
-        title="Why AwardPay — know exactly what you're owed"
-        description="Modern awards are complex. AwardPay compares your payslip with published Australian award rates and explains possible differences in plain language."
+        title="Why AwardPay — Understand your award pay"
+        description="Understand your award pay with a comparison against published Australian award rates. Supported award coverage varies; possible differences are explained in plain language."
         path="/why-awardpay"
       />
 
@@ -56,11 +56,11 @@ const WhyAwardPay = () => {
         <div className="mx-auto" >
           <div className="ap-eyebrow" data-reveal>Why AwardPay</div>
           <h1 className="ap-h1" data-reveal>
-            Why AwardPay <span className="">exists</span>
+            Understand your <span className="">award pay</span>
           </h1>
           <p className="ap-lede" data-reveal >
             Working out your correct pay under a Modern Award shouldn't take a law degree.
-            We make it simple — so you know exactly what you're owed.
+            AwardPay helps you understand your award pay and possible differences in plain language.
           </p>
         </div>
       </section>
@@ -119,15 +119,15 @@ const WhyAwardPay = () => {
         <div className="mx-auto" >
           <h2 className="ap-h2" data-reveal>Who it's for</h2>
           <p className="text-left" data-reveal >
-            Any role under a Modern Award — retail, hospitality, construction, health, trades,
-            cleaning, support work and more.
+            AwardPay supports selected awards and classifications. Supported award coverage varies,
+            so check whether your award and role are covered.
           </p>
         </div>
       </section>
 
       <section className="ap-wrap ap-home-section" >
         <div className="mx-auto" >
-          <h2 className="ap-h2" data-reveal >See what you're owed</h2>
+          <h2 className="ap-h2" data-reveal >Understand your award pay</h2>
           <div data-reveal>
             <Button className="ap-btn ap-btn-primary ap-btn-lg" onClick={start}>
               Check my payslip
