@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useV2 } from "./store";
 import { liveCheckUrl, usePublicSite } from "./publicSite";
-import { ArrowRight, Calculator, Clock, FileSearch, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Calculator, Clock, FileDown, FileSearch, Lock, ShieldCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import SEO from "@/components/SEO";
 import { INDUSTRIES, type IndustryId } from "./industries";
@@ -44,7 +44,7 @@ export default function V2Home() {
   return (
     <main>
       {publicSite
-        ? <SEO title="AwardPay — Check your pay against Australian award rates" description="Check your payslip against Australian award rates. Understand overtime, penalties and allowances — and what to do next." path="/" />
+        ? <SEO title="Australian Award Pay Checker | AwardPay" description="Unsure if you’re being paid correctly? Check whether AwardPay supports your job and compare your recorded pay against relevant Australian award rates." path="/" />
         : <SEO title="AwardPay 2.0 preview" description="Design preview of the new AwardPay pay checker." path="/v2"><meta name="robots" content="noindex" /></SEO>}
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -57,6 +57,7 @@ export default function V2Home() {
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Published award rates</li>
               <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> No account needed</li>
             </ul>
+            <p className="mt-4 max-w-lg text-sm text-ink-2">No account needed to see your headline result. Enter hours and pay or upload a payslip. Optional paid reports are clearly priced at $9, $29, and $59/year.</p>
             <div className="mt-10">
               <p className="text-sm font-bold">Start with your industry</p>
               <div ref={rail} role="group" aria-label="Choose your industry" onMouseLeave={() => setPreview(null)} onScroll={onRailScroll}
@@ -155,12 +156,20 @@ export default function V2Home() {
         <div className="mx-auto max-w-6xl px-4 md:px-8">
           <h2 className="text-3xl font-extrabold">Check tools</h2>
           <p className="mt-2 text-ink-2">One checker covers your hours, penalties and allowances. More focused tools will be listed here once they're working.</p>
-          <Link to={allIndustries} className="mt-6 flex items-start gap-4 rounded-lg border border-border bg-card p-5 shadow-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:max-w-xl">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <Link to={allIndustries} className="flex items-start gap-4 rounded-lg border border-border bg-card p-5 shadow-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Calculator className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
-            <span className="flex-1"><span className="block font-bold">Payslip check</span>
+            <span className="flex-1"><span className="block font-bold">See my free pay-check preview</span>
               <span className="mt-1 block text-sm text-ink-2">Answer a few questions about your award, hours and pay (or upload a payslip) and we compare what you were paid with the award minimum for each shift.</span></span>
             <ArrowRight className="mt-1 h-4 w-4 text-primary" />
           </Link>
+            <Link to="/resources" className="flex items-start gap-4 rounded-lg border border-border bg-card p-5 shadow-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <FileDown className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
+              <span className="flex-1"><span className="block font-bold">Free shift log and payslip checklist</span>
+                <span className="mt-1 block text-sm text-ink-2">A printable worksheet for recording the hours you actually work and comparing them with your payslip. No email or account needed.</span></span>
+              <ArrowRight className="mt-1 h-4 w-4 text-primary" />
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -77,7 +77,7 @@ export default function HowItWorks() {
 
       <div className="mt-8 text-center">
         <Button asChild variant="gold" size="lg" className="h-14 px-8 text-base">
-          <Link to={publicSite ? "/check" : answers.industry ? "/v2/check" : "/v2/industry"}>Check my pay <ArrowRight className="h-5 w-5" /></Link>
+          <Link to={publicSite ? "/check" : answers.industry ? "/v2/check" : "/v2/industry"}>See my free pay-check preview <ArrowRight className="h-5 w-5" /></Link>
         </Button>
       </div>
     </main>

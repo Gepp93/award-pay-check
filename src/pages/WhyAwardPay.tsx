@@ -77,7 +77,7 @@ const WhyAwardPay = () => {
     <div className="ap-marketing">
       <SEO
         title="Why AwardPay — know exactly what you're owed"
-        description="Modern Awards are complex. AwardPay reads your payslip and checks it against official Fair Work rates, so you know exactly what you're owed."
+        description="Modern awards are complex. AwardPay compares your payslip with published Australian award rates and explains possible differences in plain language."
         path="/why-awardpay"
       />
 

@@ -7,12 +7,22 @@
 
 
     <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9G6ZN0D9DK"></script>
     <script>
+      // Sent only from the live site. The page URL and referrer are reduced to safe values
+      // here and refined per route in src/lib/analytics.ts: no IDs, queries or hashes.
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-9G6ZN0D9DK', { send_page_view: false });
+      if (/^(www\.)?awardpay\.com\.au$/.test(location.hostname)) {
+        var gaTag = document.createElement('script');
+        gaTag.async = true;
+        gaTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-9G6ZN0D9DK';
+        document.head.appendChild(gaTag);
+        var gaPath = /^\/[a-z-]{0,24}$/.test(location.pathname) ? location.pathname : '/[other]';
+        var gaRef = '';
+        try { gaRef = document.referrer ? new URL(document.referrer).origin + '/' : ''; } catch (e) {}
+        gtag('js', new Date());
+        gtag('config', 'G-9G6ZN0D9DK', { send_page_view: false, page_location: location.origin + gaPath, page_referrer: gaRef });
+      }
     </script>
 
     <!-- Fonts -->

@@ -4,8 +4,8 @@ import type { Plugin } from "vite";
 
 // Deliberately bounded, signed-out informational content only. Refresh the
 // snapshots when these pages change; never capture customer or checker routes.
-export const PUBLIC_ROUTES = ["/", "/how-it-works", "/pricing", "/why-awardpay", "/contact", "/employers"] as const;
-const MAX_PRERENDER_PAGES = 6;
+export const PUBLIC_ROUTES = ["/", "/how-it-works", "/pricing", "/why-awardpay", "/contact", "/employers", "/resources"] as const;
+const MAX_PRERENDER_PAGES = 7;
 type PublicPage = { path: string; title: string; description: string; canonical: string; html: string };
 const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

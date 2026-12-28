@@ -35,7 +35,7 @@ export function V2Nav() {
   const { answers } = useV2();
   const publicSite = usePublicSite();
   const site = siteLinks(publicSite);
-  const links = [{ to: site.howItWorks, label: "How it works" }, { to: site.pricing, label: "Pricing" }, { to: "/employers", label: "For Employers" }];
+  const links = [{ to: site.howItWorks, label: "How it works" }, { to: site.pricing, label: "Pricing" }, { to: "/employers", label: "For Employers" }, { to: "/resources", label: "Resources" }];
   const start = publicSite ? "/check" : answers.industry ? "/v2/check" : "/v2/industry";
   const acct = signedIn ? { to: "/reports", label: "My reports" } : { to: site.signIn, label: "Sign in" };
   return (
@@ -49,7 +49,7 @@ export function V2Nav() {
         </nav>
         <div className="hidden items-center gap-4 md:flex">
           <Link to={acct.to} className="text-sm font-medium text-foreground">{acct.label}</Link>
-          <Button asChild variant="gold" size="sm" className="h-10"><Link to={start}>Check my pay <ArrowRight className="h-4 w-4" /></Link></Button>
+          <Button asChild variant="gold" size="sm" className="h-10"><Link to={start}><span className="lg:hidden">Check my pay</span><span className="hidden lg:inline">See my free pay-check preview</span> <ArrowRight className="h-4 w-4" /></Link></Button>
         </div>
         <Button variant="ghost" size="icon" className="md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? <X /> : <Menu />}
@@ -61,7 +61,7 @@ export function V2Nav() {
             <Link key={l.label} to={l.to} onClick={() => setOpen(false)} className="flex min-h-14 items-center border-b border-border font-medium">{l.label}</Link>
           ))}
           <Link to={acct.to} onClick={() => setOpen(false)} className="flex min-h-14 items-center font-medium">{acct.label}</Link>
-          <Button asChild variant="gold" className="mt-3"><Link to={start} onClick={() => setOpen(false)}>Check my pay</Link></Button>
+          <Button asChild variant="gold" className="mt-3"><Link to={start} onClick={() => setOpen(false)}>See my free pay-check preview</Link></Button>
         </div>
       )}
     </header>
@@ -126,6 +126,7 @@ export function V2Footer() {
           <Link to="/why-awardpay" className="opacity-80 hover:opacity-100">Why AwardPay</Link>
           <Link to={site.pricing} className="opacity-80 hover:opacity-100">Pricing</Link>
           <Link to="/employers" className="opacity-80 hover:opacity-100">For Employers</Link>
+          <Link to="/resources" className="opacity-80 hover:opacity-100">Free shift log and checklist</Link>
           <Link to="/contact" className="opacity-80 hover:opacity-100">Contact</Link>
         </nav>
         <p className="text-xs opacity-70">General information only, not legal advice. For help with a dispute, contact the Fair Work Ombudsman on 13 13 94.</p>

@@ -1,5 +1,13 @@
 # Roadmap — AwardPay 2.0 Full Industry and Award Engine Expansion
 
+## Growth update (Dec 2026) — preview only, awaiting review
+- [x] Homepage search title/description; unique descriptions on all public pages; snapshots refreshed.
+- [x] /resources page with the original shift-log PDF, guide, nav/footer/homepage links, sitemap and prerender (seven routes).
+- [x] Clearer primary CTA and /check opening copy; no flow changes.
+- [x] Analytics privacy: route labels, origin-only referrer, live-domain only; 7 mocked tests.
+- [ ] Owner: review GA4 Enhanced measurement settings (history-based page changes, outbound clicks, forms, site search).
+- [ ] Publish only after owner approval. Guest payment and sign-in-link email path remain untested with a real payment.
+
 ## Checker entry design — current scope
 - [x] Replace only the /check entry presentation with two equally prominent upload/manual cards and compact trust messages using the supplied reference.
 - [x] Verify existing upload/manual connections, resume and four viewport sizes; 299 tests pass, automatic build OK, no runtime errors. Scanner confirmation used a synthetic response; fresh real scan-to-result journeys not retested. No backend, payment or v2 routing changes and no publication.
