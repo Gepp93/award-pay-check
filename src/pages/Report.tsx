@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { estimateDisplay } from "@/components/report/presentation";
 import { useEffect, useRef, useState } from "react";
 import { trackPurchaseOnce } from "@/lib/analytics";
 import { useNavigate, useParams } from "react-router-dom";
@@ -186,7 +188,7 @@ export default function Report() {
               </p>
             </header>
             <div>
-              <Button onClick={() => navigate("/new-check-step-1")} className="w-full">
+              <Button onClick={() => navigate("/check")} className="w-full">
                 Start a new pay check
               </Button>
             </div>
@@ -224,11 +226,7 @@ export default function Report() {
                   {isUnsureMode ? `${ESTIMATE_LABEL} · ${MULTI_LEVEL_LABEL}` : ESTIMATE_LABEL}
                 </div>
                 <div className="checker-owed figure">
-                  {isUnsureMode ? "~" : ""}$
-                  {owed.toLocaleString("en-AU", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {isUnsureMode ? estimateDisplay(result).amount : `$${owed.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                 </div>
               </div>
             ) : (
@@ -277,10 +275,13 @@ export default function Report() {
                   <section className="checker-findings">
                     <h3>Your Pay Check</h3>
                     {summary.awardName && <p className="text-sm">Award: {summary.awardName}{summary.classification ? ` · ${summary.classification}` : ""}</p>}
+                    {typeof summary.baseRate === "number" && Number.isFinite(summary.baseRate) && <p className="text-sm">Base rate used: ${summary.baseRate.toFixed(2)}/hr</p>}
+                    <p className="text-sm text-muted-foreground">Pay Check includes the server-permitted estimate, award, base rate when recorded, possible allowance names and the reasons below. Detailed shift evidence and PDF are not included.</p>
                     {(summary.potentialAllowances || []).map((a: any) => <div key={a.id || a.name} className="checker-finding-row"><span className="ledger-missing">POSSIBLE</span><span>{a.name}</span></div>)}
                     {(summary.reasons || []).map((r: string, i: number) => <div key={i} className="checker-finding-row"><span>{r}</span></div>)}
                   </section>
                 ) : <LockedTeaser result={result} />}
+                <Link to="/sample-report" className="block text-sm underline">View a fictional $29 sample report</Link>
                 <TierChoices reportId={row.id} signedIn={!!user} owned={!!user && row.user_id === user.id} onClaim={handleClaim} assessment={!!tier?.assessment} />
                 {user && credits > 0 && (
                   <div className="text-sm text-center text-muted-foreground">

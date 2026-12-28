@@ -1,3 +1,4 @@
+import { funnel } from "@/lib/funnel";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +9,7 @@ import { tierCall } from "@/features/v2/tierApi";
 
 const ITEMS: Record<TierProduct, string[]> = {
   pay_check: ["Your preliminary estimate for this report", "The award and pay issues found"],
-  underpayment_report: ["Everything in Pay Check", "Shift-by-shift detail and allowances", "Downloadable PDF"],
+  underpayment_report: ["Everything in Pay Check", "Recorded shift detail where available; potential allowances", "Downloadable PDF"],
   pay_protection: ["Full reports and PDFs for all your saved reports", "Access while your subscription is paid", "Cancel any time"],
 };
 
@@ -34,7 +35,7 @@ export default function TierChoices({ reportId, signedIn, owned, onClaim, assess
       const data = await tierCall({ action: "checkout", product, legacyReportId: reportId });
       track("checkout_started", { tier: product });
       window.location.assign(data.url);
-    } catch (e) { setError(customerBillingError(e)); setBusy(null); }
+    } catch (e) { funnel("checkout_error", { stage: e instanceof Error && e.message === "claim_failed" ? "claim" : "checkout" }); setError(customerBillingError(e)); setBusy(null); }
   };
   const products = (Object.keys(TIER_PRODUCTS) as TierProduct[]).filter(p => !(assessment && p === "pay_check"));
   return <section className="space-y-4">
@@ -54,7 +55,7 @@ export default function TierChoices({ reportId, signedIn, owned, onClaim, assess
       })}
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <p className="text-xs text-muted-foreground">All results are preliminary estimates. Secure checkout by Stripe — no account needed.</p>
+    <p className="text-xs text-muted-foreground">All results are preliminary estimates. Secure checkout by Stripe — no account needed. Pay with your email, return here for server verification, then open a secure sign-in link sent to that same email to access your report. Sign in remains optional before checkout.</p>
     {!signedIn && <p className="text-sm">Already have an account? <button type="button" className="underline" onClick={() => navigate("/auth", { state: { returnTo: `/report/${reportId}` } })}>Sign in</button></p>}
   </section>;
 }

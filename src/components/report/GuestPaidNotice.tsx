@@ -1,3 +1,4 @@
+import { funnel } from "@/lib/funnel";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +20,8 @@ export default function GuestPaidNotice({ reportId, session, signedIn }: { repor
     (async () => {
       if (signedIn) {
         // Server claims only purchases paid with this account's confirmed email.
-        await supabase.rpc("claim_my_tier_purchases");
+        const { data, error } = await supabase.rpc("claim_my_tier_purchases");
+        if (!error && Number(data) > 0) funnel("guest_claim_completed");
         if (!cancelled) window.location.replace(`/report/${reportId}?tier_session=${encodeURIComponent(session)}`);
         return;
       }
@@ -28,7 +30,7 @@ export default function GuestPaidNotice({ reportId, session, signedIn }: { repor
         if (r?.confirmed === true) { trackPurchaseOnce(session); setPaid(true); return; }
         await new Promise(res => setTimeout(res, 3000));
       }
-      if (!cancelled) setPaid(false);
+      if (!cancelled) { setPaid(false); funnel("checkout_error", { stage: "verification" }); }
     })();
     return () => { cancelled = true; };
   }, [signedIn, reportId, session]);
@@ -37,7 +39,7 @@ export default function GuestPaidNotice({ reportId, session, signedIn }: { repor
     setBusy(true); setError("");
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/report/${reportId}?tier_session=${encodeURIComponent(session)}&guest=1` } });
     setBusy(false);
-    if (error) setError("We couldn't send the link. Check the email and try again."); else setSent(true);
+    if (error) { setError("We couldn't send the link. Check the email and try again."); funnel("checkout_error", { stage: "email_link" }); } else { setSent(true); funnel("guest_link_sent"); }
   };
 
   if (signedIn) return <div className="checker-sheet text-sm flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Unlocking your report…</div>;

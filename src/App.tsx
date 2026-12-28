@@ -1,3 +1,4 @@
+import SampleReport from "./features/v2/SampleReport";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -67,6 +68,7 @@ const App = () => (
             <Route path="/pricing" element={<V2Pricing />} />
             <Route path="/employers" element={<V2Employers />} />
             <Route path="/resources" element={<V2Resources />} />
+            <Route path="/sample-report" element={<SampleReport />} />
             <Route path="/penalty-rates-calculator" element={<PenaltyRatesCalculator />} />
             <Route path="/award-pay-rates" element={<AwardPayRates />} />
           </Route>

@@ -1,3 +1,5 @@
+import ReportEvidence from "./ReportEvidence";
+import { estimateDisplay, shiftRows, reportNotes, reportSources, EVIDENCE_CHECKLIST, payrollQuestion } from "./presentation";
 import { Button } from "@/components/ui/button";
 import { Download, CheckCircle, AlertCircle } from "lucide-react";
 import { jsPDF } from "jspdf";
@@ -54,22 +56,20 @@ function getPeriod(shiftDetails: any): string | null {
 
 function getHeadline(result: any) {
   const isUnsure = result?.mode === "unsure";
-  const min = isUnsure ? Number(result?.overallMinUnderpayment) || 0 : 0;
-  const max = isUnsure ? Number(result?.overallMaxUnderpayment) || 0 : 0;
   const exact = isUnsure ? 0 : Number(result?.underpayment) || 0;
-  const showRange = isUnsure && min > 0 && min !== max;
+  const showRange = isUnsure && estimateDisplay(result).range;
 
   if (isUnsure) {
     if (showRange) {
       return {
         label: `${ESTIMATE_LABEL} · ${MULTI_LEVEL_LABEL}`,
-        amount: `${fmt(min)} – ${fmt(max)}`,
+        amount: estimateDisplay(result).amount,
         caveat: `${MULTI_LEVEL_LABEL}. Confirm your classification and check again before relying on this figure.`,
       };
     }
     return {
       label: `${ESTIMATE_LABEL} · ${MULTI_LEVEL_LABEL}`,
-      amount: `~${fmt(max)}`,
+      amount: estimateDisplay(result).amount,
       caveat: `${MULTI_LEVEL_LABEL}. Confirm your classification and check again before relying on this figure.`,
     };
   }
@@ -103,12 +103,12 @@ function recoverySteps(result: any, owed: number) {
     shortfalls.length
       ? `Note the possible issues to confirm: ${shortfalls.join("; ")}.`
       : "Note the possible issues from the breakdown above.",
-    `Confirm your award, classification and hours, then ask your employer in writing to check your pay, quoting your award and this preliminary estimate (${fmt(owed)}).`,
+    `Confirm your award, classification and hours, then ask payroll in writing to review this preliminary estimate (${estimateDisplay(result).amount}).`,
     "If it's not resolved, contact the Fair Work Ombudsman (fairwork.gov.au) or lodge a claim — keep all records.",
   ];
 }
 
-function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
+export function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
   const owed = getOwed(result);
   const headline = getHeadline(result);
   const isUnsure = result?.mode === "unsure";
@@ -128,22 +128,24 @@ function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
     doc.setFont("helvetica", opts?.bold ? "bold" : "normal");
     doc.setFontSize(10);
     doc.setTextColor(0);
-    doc.text(label, LEFT, y);
-    if (value != null) doc.text(value, RIGHT, y, { align: "right" });
-    y += 14;
+    const labelLines = doc.splitTextToSize(label, 285);
+    const valueLines = value == null ? [] : doc.splitTextToSize(value, 180);
+    const height = Math.max(labelLines.length, valueLines.length) * 12 + 4;
+    ensureSpace(height);
+    doc.text(labelLines, LEFT, y);
+    if (value != null) doc.text(valueLines, RIGHT, y, { align: "right" });
+    y += height;
   };
   const para = (text: string, size = 10, color: number = 0) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(size);
     doc.setTextColor(color);
     const lines = doc.splitTextToSize(text, pageW - 96);
-    ensureSpace(lines.length * (size + 2));
-    doc.text(lines, LEFT, y);
-    y += lines.length * (size + 2);
+    for (const textLine of lines) { ensureSpace(size + 2); doc.text(textLine, LEFT, y); y += size + 2; }
     doc.setTextColor(0);
   };
   const heading = (text: string) => {
-    ensureSpace(22);
+    ensureSpace(42);
     y += 6;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
@@ -169,6 +171,8 @@ function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
   if (period) doc.text(`Period: ${period}`, RIGHT, y + 14, { align: "right" });
   doc.setTextColor(0);
   y += 40;
+
+  if (result?.illustrative === true) { para("FICTIONAL SAMPLE — made-up values, not official award rates or a customer assessment.", 11); y += 8; }
 
   // Preliminary-estimate notice (all reports, including ones saved before this notice existed)
   doc.setFont("helvetica", "bold");
@@ -206,12 +210,13 @@ function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
   if (advancedPayslip?.hoursAtBase != null) line("Hours at base", `${advancedPayslip.hoursAtBase}`);
   if (advancedPayslip?.hoursAt150 != null) line("Hours at 1.5x", `${advancedPayslip.hoursAt150}`);
   if (advancedPayslip?.hoursAt200 != null) line("Hours at 2x", `${advancedPayslip.hoursAt200}`);
-  line("Total paid", shiftDetails?.actualPaid ? fmt(parseFloat(shiftDetails.actualPaid)) : "—");
+  line("Aggregate actual paid", shiftDetails?.actualPaid ? fmt(parseFloat(shiftDetails.actualPaid)) : "—");
 
   // What's missing — expected vs paid
   const bd = result?.breakdown || {};
   const rate = Number(result?.baseRate) || 0;
   heading("Estimate breakdown");
+  if (result?.shiftResults?.length > 1 && Object.keys(bd).length) para("Pay-item buckets below are recorded for the first shift only. Period totals and all available shifts are shown separately.", 9, 110);
   if (bd.regularHours)
     line(`Regular hours (${Number(bd.regularHours).toFixed(2)} × ${fmt(rate)})`, fmt(Number(bd.basePay) || 0));
   if (bd.overtimeAt150Hours)
@@ -221,8 +226,8 @@ function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
   const rec = reconcile(result, shiftDetails?.actualPaid, owed);
   line("Award pay total", rec.awardTotal != null ? fmt(rec.awardTotal) : "Not available", { bold: true });
   if (rec.totalNote) para(rec.totalNote, 9, 110);
-  line("Actually paid", shiftDetails?.actualPaid ? fmt(parseFloat(shiftDetails.actualPaid)) : "—");
-  if (owed > 0) line("Preliminary estimated shortfall", `${isUnsure ? "up to ~" : ""}${fmt(owed)}`, { bold: true });
+  line("Aggregate actual paid", shiftDetails?.actualPaid ? fmt(parseFloat(shiftDetails.actualPaid)) : "—");
+  if (owed > 0) line("Preliminary estimated shortfall", headline.amount, { bold: true });
   if (rec.note) para(rec.note, 9, 110);
   if (allowancesCount(result)) para("Potential allowances below are not included in the award pay total or the shortfall.", 9, 110);
 
@@ -247,6 +252,18 @@ function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
     });
   }
 
+  heading("Recorded shift breakdown");
+  const rows = shiftRows(result, shiftDetails);
+  if (!rows.length) para("Aggregate-only report: dated shift detail is not available in this record.");
+  rows.forEach(row => { heading(row.title); row.items.forEach(item => para(item)); });
+  heading("Assumptions and assessment scope");
+  reportNotes(result, shiftDetails).forEach(note => para(note));
+  heading("Rate provenance");
+  const sources = reportSources(result);
+  if (!sources.length) para("No official source URL or effective rate date is recorded in this report. Confirm the applicable published award and historical pay guide with Fair Work.");
+  sources.forEach(source => para(`${source.label}: ${source.url}${source.date ? ` · recorded effective date: ${source.date}` : ""}`));
+  heading("Evidence checklist"); para(EVIDENCE_CHECKLIST);
+  heading("Payroll question template (edit before sharing)"); para(payrollQuestion(result));
   // Recovery
   heading("Next steps");
   recoverySteps(result, owed).forEach((step, i) => {
@@ -367,7 +384,7 @@ export function FullReport({ result, shiftDetails, advancedPayslip }: Props) {
             <Detail label="Hours at 2x" value={`${advancedPayslip.hoursAt200}`} mono />
           )}
           <Detail
-            label="Total paid"
+            label="Aggregate actual paid"
             value={shiftDetails?.actualPaid ? fmt(parseFloat(shiftDetails.actualPaid)) : null}
             mono
           />
@@ -377,6 +394,7 @@ export function FullReport({ result, shiftDetails, advancedPayslip }: Props) {
       {/* What's missing */}
       <section>
         <h3 className="text-base font-semibold mb-3">Estimate breakdown</h3>
+        {result?.shiftResults?.length > 1 && Object.keys(bd).length > 0 && <p className="text-sm text-muted-foreground mb-3">Pay-item buckets below are recorded for the first shift only. Period totals and all available shifts are shown separately.</p>}
         <div className="ledger-table-wrap">
           <table className="ledger-table">
             <thead><tr><th>Pay item</th><th className="text-right">Amount</th></tr></thead>
@@ -406,7 +424,7 @@ export function FullReport({ result, shiftDetails, advancedPayslip }: Props) {
               />
               {rec.totalNote && <tr><td colSpan={2} className="text-sm text-muted-foreground">{rec.totalNote}</td></tr>}
               <Row
-                label="Actually paid"
+                label="Aggregate actual paid"
                 value={
                   shiftDetails?.actualPaid
                     ? fmt(parseFloat(shiftDetails.actualPaid))
@@ -417,7 +435,7 @@ export function FullReport({ result, shiftDetails, advancedPayslip }: Props) {
               {isUnderpaid && (
                 <Row
                   label="Preliminary estimated shortfall"
-                  value={fmt(owed)}
+                  value={headline.amount}
                   bold
                   highlight
                 />
@@ -475,6 +493,8 @@ export function FullReport({ result, shiftDetails, advancedPayslip }: Props) {
           </div>
         )}
       </section>
+
+      <ReportEvidence result={result} shiftDetails={shiftDetails} />
 
       {/* How to recover it */}
       <section>

@@ -1,3 +1,4 @@
+import { createStageTracker, funnel } from "@/lib/funnel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -50,6 +51,7 @@ export default function GuidedCheck() {
   const [a, setA] = useState<Answers>(defaults);
   const [awards, setAwards] = useState<Award[]>([]); const [classes, setClasses] = useState<Classification[]>([]);
   const [loadingAwards, setLoadingAwards] = useState(true); const [loadingClasses, setLoadingClasses] = useState(false);
+  const [classRetry, setClassRetry] = useState(0); const [classError, setClassError] = useState("");
   const [fetchError, setFetchError] = useState(""); const [error, setError] = useState("");
   const [search, setSearch] = useState(""); const [allAwards, setAllAwards] = useState(false); const [junior, setJunior] = useState(false);
   const [reading, setReading] = useState(false); const [readCount, setReadCount] = useState(0); const [fallback, setFallback] = useState(false);
@@ -60,6 +62,8 @@ export default function GuidedCheck() {
   const activeStep = useRef<Step>("start"); const mounted = useRef(true); const resultMade = useRef(false); const startedTracked = useRef(false);
   const hash = location.hash.slice(1); const step: Step = VALID_STEPS.includes(hash) ? hash as Step : "start";
   activeStep.current = step;
+  const trackStage = useRef(createStageTracker());
+  useEffect(() => { trackStage.current("check_step_viewed", step); }, [step]);
   const sequence: Step[] = ["job", "award", "employment", "level", ...(classes.some(c => /junior|under \d|\b(?:1[5-9]|20) years/i.test(c.classification)) ? ["age" as Step] : []), "pay", "hours", "allowances", "review"];
   const number = Math.max(1, sequence.indexOf(step === "industry" ? "job" : step) + 1);
   useEffect(() => { if (!startedTracked.current && step !== "start") { startedTracked.current = true; track("check_started"); } }, [step]);
@@ -72,6 +76,7 @@ export default function GuidedCheck() {
   function go(next: Step, replace = false) { setError(""); navigate({ pathname: "/check", hash: next === "start" ? "" : `#${next}` }, { replace }); window.scrollTo(0, 0); }
   function update(patch: Partial<Answers>) { Object.keys(patch).forEach(k => touched.current.add(k)); setA(prev => ({ ...prev, ...patch })); }
   function advance(current = step) {
+    trackStage.current("check_step_completed", current);
     if (reviewEdit) { setReviewEdit(false); go("review"); return; }
     const index = sequence.indexOf(current); const next = sequence[index + 1] ?? "review";
     go(next === "age" && a.age !== undefined ? "pay" : next);
@@ -87,9 +92,9 @@ export default function GuidedCheck() {
     setLoadingAwards(true); setFetchError("");
     try {
       const { data, error } = await supabase.functions.invoke("get-awards", { body: { search: "" } });
-      if (error || !Array.isArray(data?.results)) throw new Error();
+      if (error || !Array.isArray(data?.results) || !data.results.length) throw new Error();
       setAwards(data.results.map((x: any) => ({ code: x.code, name: x.name })).filter((x: Award) => x.code && x.name).sort((x: Award, y: Award) => x.name.localeCompare(y.name)));
-    } catch { setFetchError("The official award list couldn't load. Your answers are kept."); }
+    } catch { setFetchError("The official award list couldn't load. Your answers are kept."); funnel("check_error", { stage: "awards" }); }
     finally { setLoadingAwards(false); }
   }
   useEffect(() => {
@@ -107,24 +112,25 @@ export default function GuidedCheck() {
     if (!restored || resume || resultMade.current || step === "start" || step === "result") return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 2, answers: a, step: step === "loading" ? "review" : step })); } catch { /* Storage unavailable: flow remains usable. */ }
   }, [a, step, restored, resume]);
-  useEffect(() => { if (step === "result" && !resultState) go("review", true); }, [step, resultState]);
+  useEffect(() => { if (step === "result" && !resultState && restored && !resume) { go("start", true); setError("This result was held only in memory. Resume saved answers if available, or start again. No payslip image or full result is stored."); } }, [step, resultState, restored, resume]);
   useEffect(() => {
     if (!parsed || !awards.length) return;
     setA(prev => applyPayslip(prev, parsed, awards, touched.current));
   }, [parsed, awards]);
   useEffect(() => {
     if (!a.awardCode) return;
-    let cancelled = false; setLoadingClasses(true); setClasses([]);
+    let cancelled = false; setLoadingClasses(true); setClasses([]); setClassError("");
     supabase.functions.invoke("get-classifications", { body: { awardId: a.awardCode } }).then(({ data, error }) => {
       if (cancelled) return;
-      if (error) { setFetchError("Levels couldn't load. Please try again — you need to confirm your classification before we can estimate your pay."); return; }
-      const rows: Classification[] = dedupeClassifications(data?.results ?? []); setClasses(rows);
+      if (error) { setClassError("Levels couldn't load. Your answers are kept; retry and confirm a classification before continuing."); funnel("check_error", { stage: "classifications" }); return; }
+      const rows: Classification[] = dedupeClassifications<Classification>(data?.results ?? []).filter(c => c.classification_fixed_id && c.classification?.trim()); setClasses(rows);
+      if (!rows.length) { setClassError("No classifications are available for this award. Retry, check your award, or ask your employer to confirm it. We cannot produce an estimate without a classification."); funnel("check_error", { stage: "classifications" }); }
       const printed = parsed?.classification_or_role?.toLowerCase();
       const match = printed && rows.find(c => c.classification?.toLowerCase() === printed);
       if (match && !touched.current.has("classificationId")) setA(prev => ({ ...prev, classificationId: match.classification_fixed_id, classificationName: match.classification, workArea: match.clause_description ?? "", fromPayslip: [...new Set([...prev.fromPayslip, "classificationId"])] }));
-    }).finally(() => { if (!cancelled) setLoadingClasses(false); });
+    }).catch(() => { if (!cancelled) { setClassError("Levels couldn't load. Your answers are kept; please retry."); funnel("check_error", { stage: "classifications" }); } }).finally(() => { if (!cancelled) setLoadingClasses(false); });
     return () => { cancelled = true; };
-  }, [a.awardCode, parsed]);
+  }, [a.awardCode, parsed, classRetry]);
   useEffect(() => {
     if (!a.awardCode) return;
     let cancelled = false;
@@ -139,17 +145,19 @@ export default function GuidedCheck() {
   async function handleFile(file: File) {
     controller.current?.abort(); const current = new AbortController(); controller.current = current;
     setResume(undefined); setReading(true); setFallback(false); setReadCount(0);
-    const move = setTimeout(() => { if (mounted.current && activeStep.current === "start") go("job"); }, 6000);
+    funnel("check_entry_chosen", { entry: "upload" });
     try {
         const p = await readPayslip(file, current.signal);
       if (!mounted.current || current.signal.aborted) return;
       setParsed(p); setReadCount(Object.entries(p).filter(([k, value]) => k !== "unreadable" && k !== "line_items" && value !== null && value !== undefined).length);
+      funnel("payslip_read_outcome", { status: p.unreadable ? "unreadable" : "read" });
       if (p.unreadable) setFallback(true);
       if (activeStep.current === "start") go("job");
     } catch {
-      if (!mounted.current || current.signal.aborted) return;
-      setFallback(true); if (activeStep.current === "start") go("job");
-    } finally { clearTimeout(move); if (!current.signal.aborted && mounted.current) setReading(false); }
+      if (!mounted.current) return;
+      if (current.signal.aborted) { funnel("payslip_read_outcome", { status: "cancelled" }); return; }
+      funnel("payslip_read_outcome", { status: "failed" }); setFallback(true); if (activeStep.current === "start") go("job");
+    } finally { if (!current.signal.aborted && mounted.current) setReading(false); }
   }
   function selectAward(award: Award) { update({ awardCode: award.code, awardName: award.name, ...(award.code !== a.awardCode ? { classificationId: null, classificationName: "", workArea: "" } : {}) }); advance("award"); }
   function selectJob(job: { title: string; codes: string[] }) {
@@ -166,17 +174,18 @@ export default function GuidedCheck() {
   }
   async function checkPay() {
     if (!a.awardCode) { setError("Choose your award before checking."); return; }
-    if (!a.classificationId) { setError("Confirm your classification before checking."); go("level"); return; }
-    if (!a.rate && !a.gross) { setError("Enter your hourly rate or gross pay to compare."); return; }
-    setError(""); go("loading"); const start = Date.now();
+    if (!a.classificationId || !classes.some(c => c.classification_fixed_id === a.classificationId)) { go("level"); setError("Confirm an available classification before checking."); return; }
+    if ((!a.rate && !a.gross) || !Number.isFinite(Number(a.rate || 0)) || !Number.isFinite(Number(a.gross || 0)) || Number(a.rate || 0) < 0 || Number(a.gross || 0) < 0) { setError("Enter your hourly rate or gross pay to compare."); return; }
+    trackStage.current("check_step_completed", "review"); setError(""); go("loading"); const start = Date.now();
     try {
       const state = await calculateAnswers(a, setStage);
       await new Promise(resolve => setTimeout(resolve, Math.max(0, 2500 - (Date.now() - start))));
-      resultMade.current = true; try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage must not prevent results. */ } setResultState(state); track("check_completed", { industry: a.industry || "unknown" }); go("result");
-    } catch (e) { go("review"); setError(e instanceof Error ? e.message : "Your answers are saved. Please try again."); }
+      resultMade.current = true; setResultState(state); track("check_completed", { industry: a.industry || "unknown" }); trackStage.current("check_step_completed", "loading"); go("result");
+    } catch (e) { funnel("check_error", { stage: "calculation" }); go("review"); setError("We couldn't finish this check. Your answers are kept. Check your award, classification and hours, then retry. No result has been produced."); }
   }
 
-  if (step === "result" && resultState) return <Result resultState={resultState} />;
+  function discard() { controller.current?.abort(); setReading(false); setParsed(undefined); setResume(undefined); setA(defaults()); touched.current.clear(); resultMade.current = false; setResultState(undefined); trackStage.current = createStageTracker(); startedTracked.current = false; try { localStorage.removeItem(SAVE_KEY); } catch {} go("start"); }
+  if (step === "result" && resultState) return <><Result resultState={resultState} /><div className="mx-auto max-w-3xl px-4 pb-8"><p className="text-sm text-muted-foreground">The result and upload are memory-only. Saved answers can be resumed to run a new check after refresh; no full result or image is stored.</p><Button variant="link" onClick={discard}>Clear this check and saved answers</Button></div></>;
   const visibleAwards = searchOpen ? (search ? awards.filter(x => `${x.code} ${x.name}`.toLowerCase().includes(search.toLowerCase())) : a.industry && a.industry !== "Other" ? industryAwards(a.industry, awards) : []) : [...new Map([...(a.awardCode ? awards.filter(x => x.code === a.awardCode) : []), ...suggested].map(x => [x.code, x])).values()];
   const showClasses = classes.filter(c => junior || !/apprentice|junior|trainee|school.leaver|plus \d year|under \d|\b(?:1[5-9]|20) years/i.test(`${c.classification} ${c.clause_description}`));
   const reviewRows: [Step, string, string][] = [["job", "Job", a.job || "Not sure"], ["award", "Award", a.awardName], ["employment", "Employment", a.employmentType], ["level", "Level", a.classificationName], ["pay", "Pay", `${a.frequency} · ${a.gross ? `$${a.gross} gross` : `$${a.rate}/hr`}`], ["hours", "Hours", a.usePayslipHours ? `${a.hours} ordinary hours from your payslip` : `${a.shifts.length} shifts · ${a.shifts.reduce((t, s) => t + shiftHours(s), 0).toFixed(1)} hrs`], ["allowances", "Allowances", Object.values(a.conditions).some(Boolean) ? "Work conditions selected" : "None / not sure"], ...((a.leaveHours ?? 0) > 0 ? [["hours", "Paid leave", `${a.leaveHours} hrs — recognised, not assessed`] as [Step, string, string]] : [])];
@@ -191,20 +200,20 @@ export default function GuidedCheck() {
       {fetchError && <div role="status" className="mb-5 text-ink-2">{fetchError}<Button variant="link" onClick={() => void loadAwards()}>Retry</Button></div>}
       {error && <p role="alert" className="text-clay mb-5">{error}</p>}
 
-      {step === "start" && <div className="space-y-4">{resume && <section className="border-t border-b border-rule py-5 space-y-3"><h2 className="text-xl">Pick up where you left off</h2><Button onClick={() => { setA({ ...defaults(), ...resume.answers }); touched.current = new Set(Object.keys(resume.answers)); const next = resume.step; setResume(undefined); go(next); }}>Resume my check</Button><Button variant="link" onClick={() => { setResume(undefined); localStorage.removeItem(SAVE_KEY); }}>Start again</Button></section>}
-        <CheckEntry onUpload={() => input.current?.click()} onManual={() => { setResume(undefined); go("job"); }} /></div>}
+      {step === "start" && <div className="space-y-4">{resume && <section className="border-t border-b border-rule py-5 space-y-3"><h2 className="text-xl">Pick up where you left off</h2><Button onClick={() => { funnel("check_entry_chosen", { entry: "resume" }); setA({ ...defaults(), ...resume.answers }); touched.current = new Set(Object.keys(resume.answers)); const next = resume.step; setResume(undefined); go(next); }}>Resume my check</Button><Button variant="link" onClick={discard}>Start again</Button></section>}
+        <CheckEntry onUpload={() => input.current?.click()} onManual={() => { setResume(undefined); funnel("check_entry_chosen", { entry: "manual" }); go("job"); }} /></div>}
 
       {step === "job" && <div className="space-y-3">{tag("job")}{a.job && <>{choice(a.job, true, () => advance(), "Looks right")}</>}
         <Label htmlFor="job-search">Job title</Label><div className="relative"><Search className="absolute left-3 top-4 h-4 w-4 text-ink-3" /><Input id="job-search" className="pl-10" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search your job, e.g. barista" /></div>
         {loadingAwards ? <p role="status">Loading official awards…</p> : validJobs.filter(j => !search || j.title.toLowerCase().includes(search.toLowerCase())).slice(0, search ? 12 : 8).map(j => choice(j.title, a.job === j.title, () => selectJob(j)))}
-        {choice("Other / not sure", false, () => { update({ job: search || "Not sure" }); setSearch(""); go("industry"); })}</div>}
-      {step === "industry" && <div className="space-y-3">{INDUSTRIES.map(industry => choice(industry, a.industry === industry, () => { update({ industry }); setAllAwards(industry === "Other"); go("award"); }))}{choice("I'm not sure", false, () => { setAllAwards(true); go("award"); })}</div>}
-      {step === "award" && <div className="space-y-3">{tag("awardCode")}{suggested.length ? <p className="ledger-label">Possible award — please confirm</p> : <p role="status" className="text-ink-2">We couldn't confidently identify your award. Search for your award or tell us more about your work.</p>}{searchOpen && <><Label htmlFor="award-search">Search all awards</Label><Input id="award-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Award name or code" /></>}
+        {choice("Other / not sure", false, () => { update({ job: search || "Not sure" }); setSearch(""); trackStage.current("check_step_completed", "job"); go("industry"); })}</div>}
+      {step === "industry" && <div className="space-y-3">{INDUSTRIES.map(industry => choice(industry, a.industry === industry, () => { update({ industry }); setAllAwards(industry === "Other"); trackStage.current("check_step_completed", "industry"); go("award"); }))}{choice("I'm not sure", false, () => { setAllAwards(true); trackStage.current("check_step_completed", "industry"); go("award"); })}</div>}
+      {step === "award" && <div className="space-y-3">{loadingAwards && <p role="status">Loading official awards…</p>}{tag("awardCode")}{suggested.length ? <p className="ledger-label">Possible award — please confirm</p> : <p role="status" className="text-ink-2">We couldn't confidently identify your award. Search for your award or tell us more about your work.</p>}{searchOpen && <><Label htmlFor="award-search">Search all awards</Label><Input id="award-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Award name or code" /></>}
         {visibleAwards.map(award => choice(award.name, a.awardCode === award.code, () => selectAward(award), award.code))}
         {!searchOpen && <Button variant="link" className="px-0" onClick={() => { setAllAwards(true); setSearch(""); }}>Search all awards</Button>}
         {!visibleAwards.length && <p className="text-ink-2">Search by award name or code, or go back to choose an industry.</p>}</div>}
       {step === "employment" && <div className="space-y-3">{tag("employmentType")}{["Full-time", "Part-time", "Casual"].map(type => choice(type, a.employmentType === type, () => { update({ employmentType: type }); advance(); }))}{choice("I'm not sure", false, () => { update({ employmentType: "Full-time" }); advance(); }, "Use full-time; you can change this in review")}</div>}
-      {step === "level" && <div className="space-y-3">{tag("classificationId")}<p className="text-ink-2">Please confirm your classification before we can estimate your pay. You'll find it on your payslip or contract, or you can ask your employer.</p>{loadingClasses && <p role="status">Loading official classifications…</p>}{showClasses.map(c => choice(c.classification, a.classificationId === c.classification_fixed_id, () => { update({ classificationId: c.classification_fixed_id, classificationName: c.classification, workArea: c.clause_description ?? "" }); advance(); }, c.clause_description))}<Button variant="link" className="px-0" onClick={() => setJunior(!junior)}>{junior ? "Hide apprentice/junior levels" : "Show apprentice/junior levels"}</Button></div>}
+      {step === "level" && <div className="space-y-3">{tag("classificationId")}<p className="text-ink-2">Please confirm your classification before we can estimate your pay. You'll find it on your payslip or contract, or you can ask your employer.</p>{loadingClasses && <p role="status">Loading official classifications…</p>}{classError && <div role="alert">{classError}<Button variant="link" onClick={() => setClassRetry(v => v + 1)}>Retry classifications</Button></div>}{showClasses.map(c => choice(c.classification, a.classificationId === c.classification_fixed_id, () => { update({ classificationId: c.classification_fixed_id, classificationName: c.classification, workArea: c.clause_description ?? "" }); advance(); }, c.clause_description))}<Button variant="link" className="px-0" onClick={() => setJunior(!junior)}>{junior ? "Hide apprentice/junior levels" : "Show apprentice/junior levels"}</Button></div>}
       {step === "age" && <div className="space-y-3">{choice("Yes", (a.age ?? 21) < 21, () => { update({ age: 20 }); setJunior(true); setReviewEdit(false); go("level"); }, "Choose your exact junior classification on the next screen")}{choice("No", a.age === 21, () => { update({ age: 21 }); advance("age"); })}{choice("I'm not sure", false, () => { update({ age: 21 }); advance("age"); }, "Continue with adult levels; confirm before relying on your result")}</div>}
       {step === "pay" && <div className="space-y-5"><div><Label>Pay frequency</Label>{tag("frequency")}<div className="grid grid-cols-3 gap-2 mt-2">{(["weekly", "fortnightly", "monthly"] as const).map(value => <Button key={value} variant={a.frequency === value ? "default" : "outline"} onClick={() => update({ frequency: value })} className="capitalize px-2">{value}</Button>)}</div></div>
         <div><Label htmlFor="pay-rate">Hourly rate you're paid</Label>{tag("rate")}<div className="checker-affix checker-affix-money mt-2"><span>$</span><Input id="pay-rate" type="number" min="0" step="0.01" value={a.rate} onChange={e => update({ rate: e.target.value })} /></div><Button variant="link" className="px-0" onClick={() => { update({ rate: "" }); document.getElementById("pay-gross")?.focus(); }}>Not sure — I'll enter the total instead</Button></div>
@@ -227,6 +236,7 @@ export default function GuidedCheck() {
         <div className="checker-primary"><Button className="w-full" onClick={() => advance()}>Looks right</Button></div><Button variant="link" className="px-0" onClick={() => { update({ conditions: {}, allowances: a.allowances.map(x => ({ ...x, received: false, amount_per_period: 0 })) }); advance(); }}>None / not sure</Button></div>}
       {step === "review" && <div><PreliminaryNotice className="mb-4" /><dl>{reviewRows.map(([target, label, value]) => <div key={label} className="flex items-start justify-between gap-4 py-4 border-t border-rule"><div className="min-w-0"><dt className="ledger-label">{label}</dt><dd className="mt-1 break-words">{value || "Not sure"}</dd></div><Button variant="link" size="sm" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => { setReviewEdit(true); go(target); }}>Edit</Button></div>)}</dl><div className="checker-primary"><Button className="w-full" onClick={() => void checkPay()}>Check my pay</Button></div><Button variant="link" className="px-0" onClick={() => { setReviewEdit(true); go("job"); }}>I'm not sure — review my answers</Button></div>}
       {step === "loading" && <section role="status" aria-live="polite" className="py-12"><Loader2 className="h-8 w-8 animate-spin text-primary mb-6" /><h1 className="text-[28px] leading-[34px] mb-6">Checking against Fair Work rates…</h1><ol className="space-y-4">{["Matching your award", "Loading official pay rates", "Checking every shift"].map((text, i) => <li key={text} className={`flex gap-3 items-center ${stage >= i ? "text-foreground" : "text-ink-3"}`}>{stage > i ? <Check className="h-4 w-4 text-primary" /> : stage === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="font-mono text-[13px]">0{i + 1}</span>}{text}</li>)}</ol></section>}
+      {step !== "loading" && step !== "start" && <Button variant="link" onClick={discard}>Clear this check and saved answers</Button>}
       <p className="text-[13px] text-ink-3 mt-8">AwardPay is an interpretation tool, not legal advice.</p>
     </main></>;
 }

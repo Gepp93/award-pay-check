@@ -58,6 +58,7 @@ export default function V2Home() {
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Published award rates</li>
               <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> No account needed</li>
             </ul>
+            {publicSite && <Link to="/sample-report" className="mt-4 inline-block text-sm font-semibold underline">View a fictional sample report</Link>}
             <p className="mt-4 max-w-lg text-sm text-ink-2">Your headline preview is free. $9 Pay Check and $29 Underpayment Report are one-off paid options; $59 Pay Protection is an optional yearly subscription.</p>
             <div className="mt-10">
               <p className="text-sm font-bold">Start with your industry</p>

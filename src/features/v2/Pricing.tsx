@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowRight, Check, Clock, FileText, Info, Loader2, Lock } from "lucide-react";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
@@ -19,6 +20,7 @@ export default function Pricing() {
       <h1 className="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl">Choose the detail you need.</h1>
       <p className="mt-4 mb-10 text-lg text-ink-2">Check your payslip and see your free headline preview first. Then choose a one-off report for that payslip, or an optional yearly subscription for every payslip.</p>
       <PublicTierCards />
+      <Link to="/sample-report" className="mt-6 inline-block text-sm font-semibold underline">View a fictional $29 sample report</Link>
 
       <ul className="mt-8 grid gap-6 text-center sm:grid-cols-3">
         {[

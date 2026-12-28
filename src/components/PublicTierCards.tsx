@@ -1,3 +1,4 @@
+import { funnel } from "@/lib/funnel";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +13,7 @@ export const RECOMMENDED_TIER: TierProduct = "underpayment_report";
 
 const DETAILS: Record<TierProduct, { blurb: string; items: string[] }> = {
   pay_check: { blurb: "A quick answer for one payslip.", items: ["Preliminary estimate for one saved report", "The award and possible pay issues found"] },
-  underpayment_report: { blurb: "The full picture for one payslip.", items: ["Everything in Pay Check", "Shift-by-shift comparison and allowances", "Downloadable PDF to keep or share"] },
+  underpayment_report: { blurb: "The full picture for one payslip.", items: ["Everything in Pay Check", "Recorded shift detail where available; potential allowances", "Downloadable PDF to keep or share"] },
   pay_protection: { blurb: "For checking every payslip.", items: ["Full reports and PDFs for all your saved reports", "Access while your subscription is paid", "Cancel renewal any time"] },
 };
 
@@ -26,7 +27,7 @@ export default function PublicTierCards({ compact = false }: { compact?: boolean
     if (!session) { navigate("/auth", { state: { returnTo: "/pricing", mode: "signup" } }); return; }
     setBusy(true); setError("");
     try { const d = await tierCall({ action: "checkout", product: "pay_protection" }); track("checkout_started", { tier: "pay_protection" }); window.location.assign(d.url); }
-    catch (e) { setError(customerBillingError(e)); setBusy(false); }
+    catch (e) { funnel("checkout_error", { stage: "checkout" }); setError(customerBillingError(e)); setBusy(false); }
   };
   return <div>
     <div className="grid gap-4 md:grid-cols-3">

@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { estimateDisplay } from "@/components/report/presentation";
+import { funnel } from "@/lib/funnel";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,7 +90,6 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
   }, [shiftDetails, result, fromDashboard]);
 
   const isUnsureMode = result?.mode === "unsure";
-  const minUnsure = isUnsureMode ? (result?.overallMinUnderpayment || 0) : 0;
   const maxUnsure = isUnsureMode ? (result?.overallMaxUnderpayment || 0) : 0;
   const underpayment = isUnsureMode ? maxUnsure : (result?.underpayment || 0);
   const isUnderpaid = underpayment > 0;
@@ -95,7 +97,6 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
   const issueCount =
     (Array.isArray(result?.reasons) ? result.reasons.length : 0) +
     (potentialAllowances?.length || 0);
-  const showRange = isUnsureMode && minUnsure > 0 && minUnsure !== maxUnsure;
   const owedAnimated = useCountUp(isUnderpaid ? underpayment : 0);
 
   // No account required to buy: save the report (owned if signed in, otherwise
@@ -147,6 +148,7 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
       // Tier choice and checkout happen on the saved report, which binds payment to an account.
       navigate(`/report/${reportId}`);
     } catch (e: any) {
+      funnel("check_error", { stage: "report_save" });
       console.error("Error creating report:", e);
       toast.error("Couldn't start your report — please try again.");
       setUnlocking(false);
@@ -203,23 +205,8 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
                 <div className="ledger-label mb-3">
                   {isUnsureMode ? `${ESTIMATE_LABEL} · ${MULTI_LEVEL_LABEL}` : ESTIMATE_LABEL}
                 </div>
-                <div className={`checker-owed figure ${showRange ? "checker-owed-range" : ""}`}>
-                  {showRange
-                    ? `${minUnsure.toLocaleString("en-AU", {
-                        maximumFractionDigits: 2,
-                        minimumFractionDigits: 2,
-                        style: "currency",
-                        currency: "AUD",
-                      })} – ${maxUnsure.toLocaleString("en-AU", {
-                        maximumFractionDigits: 2,
-                        minimumFractionDigits: 2,
-                        style: "currency",
-                        currency: "AUD",
-                      })}`
-                    : `${isUnsureMode ? "~" : ""}$${owedAnimated.toLocaleString(
-                        "en-AU",
-                        { maximumFractionDigits: 2, minimumFractionDigits: 2 }
-                      )}`}
+                <div className={`checker-owed figure ${isUnsureMode && estimateDisplay(result).range ? "checker-owed-range" : ""}`}>
+                  {isUnsureMode ? estimateDisplay(result).amount : `$${owedAnimated.toLocaleString("en-AU", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`}
                 </div>
                 {isUnsureMode ? (
                   <div className="mt-3 text-sm text-muted-foreground max-w-md mx-auto">
@@ -256,6 +243,8 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
               <h2>Get your full report</h2>
               {!isUnderpaid && <p className="text-sm text-ink-2 mb-4">Want to check every payslip? Pay Protection covers a full year.</p>}
               <p className="text-sm text-ink-2 mb-4">Pay Check $9 and Underpayment Report $29 are one-off paid options · Pay Protection $59/year is an optional yearly subscription</p>
+              <p className="text-sm text-ink-2 mb-4">$9 includes the estimate and permitted reasons, without PDF. $29 includes detailed evidence where recorded and PDF. Pay with your email in Stripe; after server verification, use a secure sign-in link sent to the same email to access your report.</p>
+              <Link to="/sample-report" className="block text-sm underline mb-4">View a fictional $29 sample report</Link>
               <ReportIncludes />
                 {user && credits > 0 && (
                   <div className="text-sm text-center text-muted-foreground">

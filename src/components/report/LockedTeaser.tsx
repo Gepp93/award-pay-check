@@ -41,7 +41,7 @@ export function LockedTeaser({ result }: Props) {
 export function ReportIncludes() {
   const includes = [
     "Your award, classification and the base hourly rate we compared against",
-    "A shift-by-shift comparison of what you were paid and our preliminary estimate",
+    "Recorded shift estimates where available; actual paid is compared for the period",
     "Possible penalty, overtime and allowance issues to check",
     "The preliminary estimated shortfall for the period",
     "A dated PDF you can send to your employer or Fair Work",

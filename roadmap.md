@@ -1,3 +1,11 @@
+## Approved report conversion — preview only
+- [x] Factual report/PDF detail and range handling; correct tier copy.
+- [x] Fictional sample page, links, sitemap (all prior 10 plus sample) and affected snapshots.
+- [x] Checker lookup retry, scanner nonoverwrite, answers-only resume/discard and fixed-enum funnel events.
+- [x] 332 tests; clean build; mocked desktop/mobile sample/PDF, lookup/calculation retry, refresh/resume/discard and delayed/unreadable scanner checks.
+- Existing server projections may omit historical range bounds/provenance; no access widening. Real Stripe, claim/email delivery and live customer paths were deliberately not exercised.
+- No live service calls, data changes or publication.
+
 ## Focused organic-search update — preview only
 - [x] Two public pages, local-only segment arithmetic, official coverage guidance and contextual cards.
 - [x] Refreshed four affected snapshots; actual clean dist/sitemap.xml has ten URLs. 322 tests and build pass; desktop/tablet/mobile layouts, synthetic $30 × 1.5 × 4, invalid inputs and links checked. No preview analytics requests.

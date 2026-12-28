@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderSitemap } from "../scripts/sitemap";
 
-test("clean sitemap generation includes all ten public canonical URLs", () => {
+test("clean sitemap generation includes all eleven public canonical URLs", () => {
   const xml = renderSitemap();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   expect(urls).toEqual([
@@ -15,6 +15,7 @@ test("clean sitemap generation includes all ten public canonical URLs", () => {
     "https://www.awardpay.com.au/check",
     "https://www.awardpay.com.au/penalty-rates-calculator",
     "https://www.awardpay.com.au/award-pay-rates",
+    "https://www.awardpay.com.au/sample-report",
   ]);
-  expect(urls).toHaveLength(10);
+  expect(urls).toHaveLength(11);
 });
