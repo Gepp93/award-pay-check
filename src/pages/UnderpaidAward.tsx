@@ -298,7 +298,7 @@ const UnderpaidAward = () => {
             data-reveal
             
           >
-            See your headline result, then choose Pay Check ($9), Underpayment Report ($29) or Pay Protection ($59/year).
+            See your free headline preview, then choose a one-off Pay Check ($9) or Underpayment Report ($29), or the optional Pay Protection ($59/year) subscription.
           </p>
         </div>
       </section>

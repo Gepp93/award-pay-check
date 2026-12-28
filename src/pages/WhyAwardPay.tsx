@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import SEO from "@/components/SEO";
@@ -18,37 +18,6 @@ function useReveal() {
     els.forEach(e => io.observe(e));
     return () => io.disconnect();
   }, []);
-}
-
-function CountUp({ to, duration = 1200 }: { to: number; duration?: number }) {
-  const [val, setVal] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { setVal(to); return; }
-    const node = ref.current;
-    if (!node) return;
-    let started = false;
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting && !started) {
-          started = true;
-          io.unobserve(e.target);
-          const start = performance.now();
-          const tick = (now: number) => {
-            const p = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - p, 3);
-            setVal(Math.round(to * eased));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      });
-    }, { threshold: 0.4 });
-    io.observe(node);
-    return () => io.disconnect();
-  }, [to, duration]);
-  return <span ref={ref}>${val.toLocaleString()}</span>;
 }
 
 const bullet = "flex items-start gap-2";
@@ -109,15 +78,17 @@ const WhyAwardPay = () => {
         </div>
       </section>
 
-      {/* Focal stat — TODO: replace with cited source before publishing */}
+      {/* Sourced recovery figure: money recovered, not an estimate of unpaid wages. */}
       <section className="ap-wrap ap-home-section" >
         <div className="mx-auto" >
-          <div className="ap-home-price" data-reveal>
-            <CountUp to={1542} />
+          <div className="ap-home-price" data-reveal>$358M</div>
+          <div data-reveal>
+            recovered by the Fair Work Ombudsman for more than 249,000 workers in 2024–25.
           </div>
-          <div data-reveal >
-            lost by the average underpaid worker each year
-          </div>
+          <p className="mt-3 text-sm" data-reveal>
+            This is money recovered by the Fair Work Ombudsman, not an estimate of unpaid wages.{" "}
+            <a className="underline" href="https://www.fairwork.gov.au/newsroom/media-releases/2025-media-releases/october-2025/20251029-annual-report-2024-25-media-release" target="_blank" rel="noreferrer">Source: Fair Work Ombudsman, 29 Oct 2025</a>
+          </p>
         </div>
       </section>
 

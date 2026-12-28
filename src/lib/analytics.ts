@@ -27,16 +27,42 @@ export function safePath(pathname: string): string {
   return DYNAMIC_PATHS.find(([pattern]) => pattern.test(path))?.[1] ?? "/[other]";
 }
 
+// Last line of defence: drop any text value that looks like an email, ID, checkout session or URL.
+const SENSITIVE = /@|https?:|[0-9a-f]{8}-[0-9a-f]{4}-|cs_(?:test|live)_|\d{6,}/i;
+const PRIVATE_PARAM_KEY = /session|email|(?:^|[_-])id(?:$|[_-])|(?:report|user|customer|payer|purchase)id$/i;
+
+/** Decode for screening as well as allowlisting, so encoded secrets cannot slip through. */
+function decodedValue(value: string): string | null {
+  let decoded = value;
+  try {
+    for (let i = 0; i < 2; i += 1) {
+      if (SENSITIVE.test(decoded)) return null;
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    }
+  } catch { return null; }
+  return SENSITIVE.test(decoded) ? null : decoded;
+}
+
 const CAMPAIGN_VALUES: Record<string, string[]> = {
-  utm_source: ["google", "bing", "facebook", "instagram", "tiktok", "linkedin", "reddit", "youtube", "x", "twitter", "email", "newsletter"],
-  utm_medium: ["cpc", "paid", "paid_social", "social", "email", "organic", "referral", "display", "video"],
+  utm_source: ["google", "bing", "facebook", "instagram", "tiktok", "linkedin", "reddit", "youtube", "x", "twitter", "email", "newsletter", "shift_log"],
+  utm_medium: ["cpc", "paid", "paid_social", "social", "email", "organic", "referral", "display", "video", "resource"],
 };
-/** Keeps only known campaign source/medium values; every other query parameter is dropped. */
+const TRUSTED_RESOURCE_CAMPAIGN = "worker_toolkit";
+function campaignValue(input: URLSearchParams, key: string): string {
+  const value = input.get(key);
+  return value ? decodedValue(value)?.toLowerCase() ?? "" : "";
+}
+/** Keeps only known source/medium values; worker_toolkit is allowed only for the shift-log QR link. */
 export function safeCampaign(search: string): string {
   const input = new URLSearchParams(search), out = new URLSearchParams();
-  for (const [key, allowed] of Object.entries(CAMPAIGN_VALUES)) {
-    const value = (input.get(key) ?? "").toLowerCase();
-    if (allowed.includes(value)) out.set(key, value);
+  const source = campaignValue(input, "utm_source");
+  const medium = campaignValue(input, "utm_medium");
+  if (CAMPAIGN_VALUES.utm_source.includes(source)) out.set("utm_source", source);
+  if (CAMPAIGN_VALUES.utm_medium.includes(medium)) out.set("utm_medium", medium);
+  if (source === "shift_log" && medium === "resource" && campaignValue(input, "utm_campaign") === TRUSTED_RESOURCE_CAMPAIGN) {
+    out.set("utm_campaign", TRUSTED_RESOURCE_CAMPAIGN);
   }
   const query = out.toString();
   return query ? `?${query}` : "";
@@ -53,11 +79,10 @@ export function safeContext(loc: { origin: string; pathname: string; search: str
   return { page_path, page_location: `${loc.origin}${page_path}${query}`, page_referrer: safeReferrer(referrer) };
 }
 
-// Last line of defence: drop any text value that looks like an email, ID, checkout session or URL.
-const SENSITIVE = /@|https?:|[0-9a-f]{8}-[0-9a-f]{4}-|cs_(?:test|live)_|\d{6,}/i;
 export function safeParams(params: Params): Params {
   return Object.fromEntries(Object.entries(params).filter(([key, value]) =>
-    !key.startsWith("page_") && !(typeof value === "string" && (value.length > 80 || SENSITIVE.test(value)))));
+    !key.startsWith("page_") && !PRIVATE_PARAM_KEY.test(key) &&
+    !(typeof value === "string" && (value.length > 80 || decodedValue(value) === null))));
 }
 
 function context() { return safeContext(window.location, document.referrer); }

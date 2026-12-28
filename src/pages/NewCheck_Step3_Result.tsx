@@ -255,7 +255,7 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
             <aside className="checker-unlock no-print">
               <h2>Get your full report</h2>
               {!isUnderpaid && <p className="text-sm text-ink-2 mb-4">Want to check every payslip? Pay Protection covers a full year.</p>}
-              <p className="text-sm text-ink-2 mb-4">Pay Check $9 · Underpayment Report $29 (recommended) · Pay Protection $59/year</p>
+              <p className="text-sm text-ink-2 mb-4">Pay Check $9 and Underpayment Report $29 are one-off paid options · Pay Protection $59/year is an optional yearly subscription</p>
               <ReportIncludes />
                 {user && credits > 0 && (
                   <div className="text-sm text-center text-muted-foreground">

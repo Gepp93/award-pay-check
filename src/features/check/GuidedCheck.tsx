@@ -19,7 +19,7 @@ import CheckEntry from "./CheckEntry";
 import { applyPayslip, dateOffset, defaults, INDUSTRIES, JOBS, SAVE_KEY, shiftHours, matchAwards, industryAwards, dedupeClassifications, typicalShifts, type Answers, type Award, type Classification, type Step } from "./model";
 
 const TITLES: Partial<Record<Step, [string, string]>> = {
-  start: ["See your free pay-check preview", "No account needed to see your headline result. Enter hours and pay or upload a payslip. Optional paid reports are clearly priced at $9, $29, and $59/year."],
+  start: ["See your free pay-check preview", "No account needed for your free headline preview. $9 Pay Check and $29 Underpayment Report are one-off paid options; $59 Pay Protection is an optional yearly subscription."],
   job: ["What do you do?", "Choose the job that best describes your work."],
   industry: ["Which industry do you work in?", "This helps narrow down your award."],
   award: ["Confirm your award", "An award sets the minimum pay and conditions for your job."],

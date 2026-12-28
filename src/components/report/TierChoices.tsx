@@ -44,12 +44,12 @@ export default function TierChoices({ reportId, signedIn, owned, onClaim, assess
         const offer = TIER_PRODUCTS[product];
         return <article key={product} className="flex flex-col rounded-lg border border-border bg-card p-5">
           <h3 className="font-semibold">{offer.name}</h3>
-          <p className="figure text-[28px] mt-2">${offer.amountCents / 100}<span className="text-sm text-muted-foreground ml-1">AUD{offer.mode === "subscription" ? "/year" : " once"}</span></p>
+          <p className="figure text-[28px] mt-2">${offer.amountCents / 100}<span className="text-sm text-muted-foreground ml-1">AUD{offer.mode === "subscription" ? "/year" : " one-off"}</span></p>
           <ul className="my-4 flex-1 space-y-2 text-sm">{ITEMS[product].map(i => <li key={i} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{i}</li>)}</ul>
           <Button variant={product === "underpayment_report" ? "default" : "outline"} disabled={!!busy} onClick={() => void buy(product)}>
             {busy === product ? <Loader2 className="h-4 w-4 animate-spin" /> : `Choose ${offer.name}`}
           </Button>
-          <p className="mt-2 text-xs text-muted-foreground">{offer.mode === "subscription" ? "Renews yearly. Cancelling keeps access until the paid period ends." : "One payment for this report."}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{offer.mode === "subscription" ? "Optional yearly subscription, not a single report. Renews yearly; cancelling keeps access until the paid period ends." : "One-off paid option for this report."}</p>
         </article>;
       })}
     </div>

@@ -36,14 +36,14 @@ export default function PublicTierCards({ compact = false }: { compact?: boolean
           {rec && <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-0.5 text-xs font-bold text-primary-foreground">Recommended</span>}
           <h3 className="text-lg font-extrabold">{offer.name}</h3>
           <p className="mt-1 text-sm text-ink-2">{d.blurb}</p>
-          <p className="mt-4"><span className="tabular text-4xl font-extrabold">${offer.amountCents / 100}</span> <span className="text-sm text-ink-3">AUD{offer.mode === "subscription" ? " / year" : " once"}</span></p>
+          <p className="mt-4"><span className="tabular text-4xl font-extrabold">${offer.amountCents / 100}</span> <span className="text-sm text-ink-3">AUD{offer.mode === "subscription" ? " / year" : " one-off"}</span></p>
           {!compact && <ul className="my-5 flex-1 space-y-2 text-sm">{d.items.map(i => <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{i}</li>)}</ul>}
           <div className={compact ? "mt-4" : ""}>
             {product === "pay_protection"
               ? <Button variant="outline" className="w-full" disabled={busy} onClick={() => void startProtection()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Start Pay Protection <ArrowRight className="h-4 w-4" /></>}</Button>
               : <Button asChild variant={rec ? "default" : "outline"} className="w-full"><Link to="/check">Check my payslip <ArrowRight className="h-4 w-4" /></Link></Button>}
           </div>
-          <p className="mt-3 text-xs text-ink-3">{offer.mode === "subscription" ? "Renews yearly. Cancelling keeps access until your paid period ends." : "Choose it after you see your headline result."}</p>
+          <p className="mt-3 text-xs text-ink-3">{offer.mode === "subscription" ? "Optional yearly subscription, not a single report. Renews yearly; cancelling keeps access until your paid period ends." : "One-off paid option. Choose it after your free headline preview."}</p>
         </article>;
       })}
     </div>

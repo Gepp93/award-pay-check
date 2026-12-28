@@ -42,6 +42,29 @@ test("only known campaign values survive, and only on public landing pages", () 
   expect(safeContext(loc(`/report/${UUID}`), "").page_location).toBe("https://www.awardpay.com.au/report/[id]");
 });
 
+test("shift-log QR attribution survives while sensitive URL data is rejected", () => {
+  const query = `?utm_source=shift_log&utm_medium=resource&utm_campaign=worker_toolkit&session_id=${SESSION}&id=${UUID}&email=${encodeURIComponent(EMAIL)}`;
+  const expected = "?utm_source=shift_log&utm_medium=resource&utm_campaign=worker_toolkit";
+  expect(safeCampaign(query)).toBe(expected);
+  expect(safeCampaign(`?utm_source=shift_log&utm_medium=resource&utm_campaign=${encodeURIComponent(EMAIL)}`)).toBe("?utm_source=shift_log&utm_medium=resource");
+  expect(safeCampaign(`?utm_source=shift_log&utm_medium=resource&utm_campaign=${encodeURIComponent(SESSION)}`)).toBe("?utm_source=shift_log&utm_medium=resource");
+  expect(safeCampaign("?utm_source=shift_log&utm_medium=resource&utm_campaign=not-allowed")).toBe("?utm_source=shift_log&utm_medium=resource");
+  expect(safeCampaign("?utm_source=google&utm_medium=cpc&utm_campaign=worker_toolkit")).toBe("?utm_source=google&utm_medium=cpc");
+  expect(safeCampaign("?utm_source=shift_log&utm_medium=cpc&utm_campaign=worker_toolkit")).toBe("?utm_source=shift_log&utm_medium=cpc");
+
+  visit("www.awardpay.com.au", "/resources", query, `https://www.awardpay.com.au/report/${UUID}?tier_session=${SESSION}&email=${encodeURIComponent(EMAIL)}`);
+  trackPageView();
+  track("resource_download", { session: "synthetic", email: EMAIL, note: "worker%40example.com" });
+  expectClean();
+  const events = calls.filter((c) => c[0] === "event");
+  expect(events.map((c) => c[1])).toEqual(["page_view", "resource_download"]);
+  expect(events[0][2]).toMatchObject({ page_path: "/resources", page_location: `https://www.awardpay.com.au/resources${expected}`, page_referrer: "https://www.awardpay.com.au/" });
+  expect(events[1][2]).toMatchObject({ page_path: "/resources", page_location: `https://www.awardpay.com.au/resources${expected}` });
+  expect(events[1][2]).not.toHaveProperty("session");
+  expect(events[1][2]).not.toHaveProperty("email");
+  expect(events[1][2]).not.toHaveProperty("note");
+});
+
 test("page views on a paid report return leak nothing sensitive", () => {
   visit("www.awardpay.com.au", `/report/${UUID}`, `?tier_session=${SESSION}&guest=1&email=${encodeURIComponent(EMAIL)}`, `https://checkout.stripe.com/c/pay/${SESSION}?prefilled_email=${EMAIL}`);
   trackPageView();
