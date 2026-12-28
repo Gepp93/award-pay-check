@@ -17,7 +17,7 @@ export type Database = {
       award_pages: {
         Row: {
           award_code: string
-          body_json: Json
+          body_json: NonNullable<Json>
           created_at: string
           generated_at: string | null
           meta_description: string
@@ -26,9 +26,10 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           award_code: string
-          body_json?: Json
+          body_json?: NonNullable<Json>
           created_at?: string
           generated_at?: string | null
           meta_description: string
@@ -39,7 +40,7 @@ export type Database = {
         }
         Update: {
           award_code?: string
-          body_json?: Json
+          body_json?: NonNullable<Json>
           created_at?: string
           generated_at?: string | null
           meta_description?: string
@@ -69,6 +70,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           award_code: string
           created_at?: string
@@ -93,24 +95,25 @@ export type Database = {
       }
       calculations: {
         Row: {
-          breakdown: Json
+          breakdown: NonNullable<Json>
           created_at: string | null
           id: string
-          shift_data: Json
+          shift_data: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          breakdown: Json
+          breakdown: NonNullable<Json>
           created_at?: string | null
           id?: string
-          shift_data: Json
+          shift_data: NonNullable<Json>
           user_id: string
         }
         Update: {
-          breakdown?: Json
+          breakdown?: NonNullable<Json>
           created_at?: string | null
           id?: string
-          shift_data?: Json
+          shift_data?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -131,6 +134,7 @@ export type Database = {
           service: string
           work_email: string
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           consent: boolean
@@ -174,6 +178,7 @@ export type Database = {
           shift_details: Json | null
           stripe_session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           calculation_data?: Json | null
           created_at?: string | null
@@ -215,6 +220,7 @@ export type Database = {
           subscription_status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           award_code?: string | null
           award_id?: string | null
@@ -259,6 +265,7 @@ export type Database = {
           count: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           count?: number
@@ -276,23 +283,24 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
-          inputs: Json
+          inputs: NonNullable<Json>
           owed_amount: number
           payment_status: string
           product: string
-          result: Json
+          result: NonNullable<Json>
           stripe_session_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
           id?: string
-          inputs: Json
+          inputs: NonNullable<Json>
           owed_amount?: number
           payment_status?: string
           product: string
-          result: Json
+          result: NonNullable<Json>
           stripe_session_id?: string | null
           user_id?: string | null
         }
@@ -300,11 +308,11 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
-          inputs?: Json
+          inputs?: NonNullable<Json>
           owed_amount?: number
           payment_status?: string
           product?: string
-          result?: Json
+          result?: NonNullable<Json>
           stripe_session_id?: string | null
           user_id?: string | null
         }
@@ -323,6 +331,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -374,6 +383,7 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           checkout_account_email?: string | null
           created_at?: string
@@ -429,6 +439,7 @@ export type Database = {
           event_id: string
           stripe_session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -457,6 +468,7 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checkout_account_email?: string | null
           created_at?: string
@@ -496,18 +508,19 @@ export type Database = {
           created_at: string
           id: string
           pdf_unlocked: boolean
-          request: Json
-          result: Json
+          request: NonNullable<Json>
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_status: string
           assessment_unlocked?: boolean
           created_at?: string
           id?: string
           pdf_unlocked?: boolean
-          request: Json
-          result: Json
+          request: NonNullable<Json>
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -516,8 +529,8 @@ export type Database = {
           created_at?: string
           id?: string
           pdf_unlocked?: boolean
-          request?: Json
-          result?: Json
+          request?: NonNullable<Json>
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -537,6 +550,7 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checkout_account_email: string
           created_at?: string
@@ -579,6 +593,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           last_event_created?: number
@@ -609,6 +624,7 @@ export type Database = {
           event_id: string
           stripe_session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -644,6 +660,7 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           checkout_account_email: string
           created_at?: string
@@ -701,6 +718,7 @@ export type Database = {
           created_at: string
           event_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -717,6 +735,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           credits?: number
           updated_at?: string
@@ -735,6 +754,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -754,18 +774,19 @@ export type Database = {
           created_at: string
           id: string
           pdf_unlocked: boolean
-          request: Json
-          result: Json
+          request: NonNullable<Json>
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_status: string
           assessment_unlocked?: boolean
           created_at?: string
           id?: string
           pdf_unlocked?: boolean
-          request: Json
-          result: Json
+          request: NonNullable<Json>
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -774,8 +795,8 @@ export type Database = {
           created_at?: string
           id?: string
           pdf_unlocked?: boolean
-          request?: Json
-          result?: Json
+          request?: NonNullable<Json>
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -785,8 +806,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_my_passes: { Args: never; Returns: number }
-      claim_my_tier_purchases: { Args: never; Returns: number }
+      claim_my_passes: { Args: Record<PropertyKey, never>; Returns: number }
+      claim_my_tier_purchases: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       complete_pass_purchase: {
         Args: {
           p_email: string
@@ -840,7 +864,7 @@ export type Database = {
         }[]
       }
       list_my_reports: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
