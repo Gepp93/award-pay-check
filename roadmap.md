@@ -1,3 +1,8 @@
+## Focused organic-search update — preview only
+- [x] Two public pages, local-only segment arithmetic, official coverage guidance and contextual cards.
+- [x] Refreshed four affected snapshots; actual clean dist/sitemap.xml has ten URLs. 322 tests and build pass; desktop/tablet/mobile layouts, synthetic $30 × 1.5 × 4, invalid inputs and links checked. No preview analytics requests.
+- No publication or backend/payment/engine/auth/analytics-settings changes.
+
 # Roadmap — AwardPay 2.0 Full Industry and Award Engine Expansion
 
 ## Growth update (Dec 2026) — preview only, awaiting review

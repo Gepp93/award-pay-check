@@ -1,3 +1,4 @@
+import { SearchToolCards } from "./SearchTools";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useV2 } from "./store";
@@ -155,7 +156,7 @@ export default function V2Home() {
       <section id="calculators" className="scroll-mt-20 bg-surface-sunk py-12">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
           <h2 className="text-3xl font-extrabold">Check tools</h2>
-          <p className="mt-2 text-ink-2">One checker covers your hours, penalties and allowances. More focused tools will be listed here once they're working.</p>
+          <p className="mt-2 text-ink-2">Check a supported payslip, keep your shift records, or explore the focused tools below.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <Link to={allIndustries} className="flex items-start gap-4 rounded-lg border border-border bg-card p-5 shadow-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Calculator className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
@@ -169,6 +170,7 @@ export default function V2Home() {
                 <span className="mt-1 block text-sm text-ink-2">A printable worksheet for recording the hours you actually work and comparing them with your payslip. No email or account needed.</span></span>
               <ArrowRight className="mt-1 h-4 w-4 text-primary" />
             </Link>
+            {publicSite && <SearchToolCards />}
           </div>
         </div>
       </section>

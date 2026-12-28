@@ -32,4 +32,12 @@
     <loc>https://www.awardpay.com.au/check</loc>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://www.awardpay.com.au/penalty-rates-calculator</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.awardpay.com.au/award-pay-rates</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>

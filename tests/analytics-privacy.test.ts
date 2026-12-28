@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { analyticsEnabled, safeCampaign, safeContext, safePath, safeReferrer, track, trackPageView, trackPurchaseOnce } from "../src/lib/analytics";
 
 const UUID = "550e8400-e29b-41d4-a716-446655440000";
@@ -8,6 +8,13 @@ const SECRETS = [UUID, EMAIL, "worker%40example.com", SESSION, "tier_session", "
 
 let calls: unknown[][] = [];
 const store = new Map<string, string>();
+const originalGlobals = new Map(["window", "document", "localStorage"].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+afterEach(() => {
+  for (const [key, descriptor] of originalGlobals) {
+    if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+    else delete (globalThis as any)[key];
+  }
+});
 function visit(hostname: string, pathname: string, search = "", referrer = "", title = "AwardPay") {
   calls = [];
   (globalThis as any).window = { location: { hostname, origin: `https://${hostname}`, pathname, search }, gtag: (...args: unknown[]) => { calls.push(args); } };
