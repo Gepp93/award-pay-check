@@ -62,7 +62,7 @@ export default function Resources() {
         </ul>
       </section>
 
-      <section aria-labelledby="tools-heading" className="mt-10"><h2 id="tools-heading" className="text-2xl font-extrabold">Explore your award pay</h2><div className="mt-4 grid gap-4 sm:grid-cols-2"><SearchToolCards /></div></section>
+      <section aria-labelledby="tools-heading" className="mt-10"><h2 id="tools-heading" className="text-2xl font-extrabold">Explore your award pay and next steps</h2><div className="mt-4 grid gap-4 sm:grid-cols-2"><SearchToolCards /></div></section>
 
       <section className="mt-8 flex gap-4 rounded-2xl bg-primary-soft p-6">
         <ShieldCheck className="h-8 w-8 shrink-0 text-primary" aria-hidden />

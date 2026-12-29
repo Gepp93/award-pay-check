@@ -1,3 +1,11 @@
+## Recovery-pack offer (29 Dec 2026) — preview only, awaiting owner review
+- [x] Free guide /recover-unpaid-wages with five verified official links, sitemap (12 URLs), prerender snapshot, links from Resources, home Check tools, footer and result pages.
+- [x] "Your payroll review pack" inside the paid detailed report only: local editable enquiry and follow-up, review tick before copy/download, text and separate PDF downloads, fictional example on /sample-report.
+- [x] $29 shown as "Underpayment Report + Recovery Pack" (official checkout name unchanged); $9 and $59 copy updated.
+- [x] 341 tests, clean build, desktop/mobile preview checks with fictional data. No real checkout, email or customer report exercised.
+- [ ] Publish only after separate owner approval.
+- Limits: no amount in the draft for unsure-classification ranges or records that don't reconcile; reports record no official rate link, so the enquiry asks payroll to confirm rates.
+
 ## Approved report conversion — preview only
 - [x] Factual report/PDF detail and range handling; correct tier copy.
 - [x] Fictional sample page, links, sitemap (all prior 10 plus sample) and affected snapshots.

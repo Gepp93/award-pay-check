@@ -242,9 +242,10 @@ export default function NewCheck_Step3_Result({ resultState }: { resultState?: a
             <aside className="checker-unlock no-print">
               <h2>Get your full report</h2>
               {!isUnderpaid && <p className="text-sm text-ink-2 mb-4">Want to check every payslip? Pay Protection covers a full year.</p>}
-              <p className="text-sm text-ink-2 mb-4">Pay Check $9 and Underpayment Report $29 are one-off paid options · Pay Protection $59/year is an optional yearly subscription</p>
-              <p className="text-sm text-ink-2 mb-4">$9 includes the estimate and permitted reasons, without PDF. $29 includes detailed evidence where recorded and PDF. Pay with your email in Stripe; after server verification, use a secure sign-in link sent to the same email to access your report.</p>
-              <Link to="/sample-report" className="block text-sm underline mb-4">View a fictional $29 sample report</Link>
+              <p className="text-sm text-ink-2 mb-4">Pay Check $9 and Underpayment Report + Recovery Pack $29 are one-off paid options · Pay Protection $59/year is an optional yearly subscription</p>
+              <p className="text-sm text-ink-2 mb-4">$9 includes the estimate and permitted reasons, without PDF. $29 includes detailed evidence where recorded, a payroll enquiry you edit and send yourself, and PDF. Pay with your email in Stripe; after server verification, use a secure sign-in link sent to the same email to access your report.</p>
+              <Link to="/sample-report" className="block text-sm underline mb-4">View a fictional $29 sample report and recovery pack</Link>
+              <div className="mb-4"><p className="text-sm text-ink-2">Free help in every outcome: read <Link to="/recover-unpaid-wages" className="underline">how to recover unpaid wages</Link>. The Fair Work Ombudsman's help is free (13 13 94) and doesn't need an AwardPay purchase.</p></div>
               <ReportIncludes />
                 {user && credits > 0 && (
                   <div className="text-sm text-center text-muted-foreground">

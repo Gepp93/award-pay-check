@@ -281,7 +281,9 @@ export default function Report() {
                     {(summary.reasons || []).map((r: string, i: number) => <div key={i} className="checker-finding-row"><span>{r}</span></div>)}
                   </section>
                 ) : <LockedTeaser result={result} />}
-                <Link to="/sample-report" className="block text-sm underline">View a fictional $29 sample report</Link>
+                {isUnderpaid && !isUnsureMode && <p className="text-base font-semibold">Potential pay discrepancy? Get the evidence and a payroll enquiry ready.</p>}
+                <Link to="/sample-report" className="block text-sm underline">View a fictional $29 sample report and recovery pack</Link>
+                <p className="text-sm text-ink-2">Free help in every outcome: read <Link to="/recover-unpaid-wages" className="underline">how to recover unpaid wages</Link>. The Fair Work Ombudsman's help is free (13 13 94) and doesn't need an AwardPay purchase.</p>
                 <TierChoices reportId={row.id} signedIn={!!user} owned={!!user && row.user_id === user.id} onClaim={handleClaim} assessment={!!tier?.assessment} />
                 {user && credits > 0 && (
                   <div className="text-sm text-center text-muted-foreground">

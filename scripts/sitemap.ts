@@ -12,6 +12,7 @@ export const staticPaths = [
   { path: "/penalty-rates-calculator", priority: "0.8" },
   { path: "/award-pay-rates", priority: "0.8" },
   { path: "/sample-report", priority: "0.6" },
+  { path: "/recover-unpaid-wages", priority: "0.8" },
 ];
 
 export function renderSitemap(awardSlugs: string[] = []): string {

@@ -9,7 +9,7 @@ const PRODUCTION_HOSTS = ["www.awardpay.com.au", "awardpay.com.au"];
 export const analyticsEnabled = (host: string) => PRODUCTION_HOSTS.includes(host);
 
 // Indexable public pages: the only ones allowed to keep campaign attribution.
-const LANDING_PATHS = new Set(["/", "/how-it-works", "/pricing", "/employers", "/resources", "/sample-report", "/why-awardpay", "/contact", "/check"]);
+const LANDING_PATHS = new Set(["/", "/how-it-works", "/pricing", "/employers", "/resources", "/recover-unpaid-wages", "/sample-report", "/why-awardpay", "/contact", "/check"]);
 const STATIC_PATHS = new Set([...LANDING_PATHS, "/auth", "/reset-password", "/onboarding", "/award-finder", "/award-overview",
   "/weekly-pay-check", "/calculator", "/dashboard", "/app-dashboard", "/subscription", "/profile", "/new-check-step-3", "/reports",
   "/payment-complete", "/thank-you", "/v2", "/v2/industry", "/v2/check", "/v2/upload", "/v2/questions", "/v2/results", "/v2/reports",

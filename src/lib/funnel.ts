@@ -7,6 +7,7 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
   check_error: { stage: ["awards", "classifications", "calculation", "report_save"] },
   checkout_error: { stage: ["checkout", "claim", "verification", "email_link"] },
   guest_link_sent: {}, guest_claim_completed: {},
+  recovery_guide_viewed: {}, recovery_pack_copied: {},
 };
 /** Fixed operational enums only. No free text, financial outcomes or identifiers. */
 export function funnel(event: string, params: Record<string, string> = {}) {

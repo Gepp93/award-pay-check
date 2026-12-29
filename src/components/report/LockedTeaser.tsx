@@ -44,6 +44,7 @@ export function ReportIncludes() {
     "Recorded shift estimates where available; actual paid is compared for the period",
     "Possible penalty, overtime and allowance issues to check",
     "The preliminary estimated shortfall for the period",
+    "A payroll review pack: an enquiry you edit and send yourself, a follow-up and an evidence checklist",
     "A dated PDF you can send to your employer or Fair Work",
   ];
 

@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { estimateDisplay, shiftRows, reportNotes, reportSources, payrollQuestion } from "../src/components/report/presentation";
+import { estimateDisplay, shiftRows, reportNotes, reportSources } from "../src/components/report/presentation";
 import { sampleFixture } from "../src/components/report/sampleFixture";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import FullReport, { buildPdf } from "../src/components/report/FullReport";
 import { jsPDF } from "jspdf";
 
@@ -20,7 +21,7 @@ test("historical and hours-only records do not manufacture dated shifts or field
   expect(shiftRows({}, {})).toEqual([]);
   expect(shiftRows(sampleFixture.result, { hoursOnly: true })).toEqual([]);
   expect(shiftRows({ shiftResults: [{}] }, {})).toEqual([{ title: "Shift 1 · date not recorded", items: [] }]);
-  expect(renderToStaticMarkup(<FullReport result={{ underpayment: 10 }} shiftDetails={{}} />)).toContain("Aggregate-only report");
+  expect(renderToStaticMarkup(<MemoryRouter><FullReport result={{ underpayment: 10 }} shiftDetails={{}} /></MemoryRouter>)).toContain("Aggregate-only report");
 });
 test("uncertainty preserves zero lower bound, equal bounds and upper-only historical data", () => {
   expect(estimateDisplay({ mode: "unsure", overallMinUnderpayment: 0, overallMaxUnderpayment: 90 }).amount).toBe("$0.00 – $90.00");
@@ -34,7 +35,6 @@ test("source/date and scope disclosures are recorded-only", () => {
   expect(reportSources({ sources: [{ url: "https://evil.test", effectiveDate: "2026" }] })).toEqual([]);
   expect(reportSources({ sources: [{ url: "https://www.fairwork.gov.au/", title: "Recorded award", effectiveDate: "2026-07-01" }] })[0].date).toBe("2026-07-01");
   expect(reportNotes({ mode: "unsure", overallMaxUnderpayment: 90 }, {}).join(" ")).toContain("lower bound has not been recorded");
-  expect(payrollQuestion(sampleFixture.result)).toContain("estimate, not a confirmed entitlement");
 });
 test("PDF uses the same evidence, range and aggregate wording", () => {
   const original = jsPDF.API.save;

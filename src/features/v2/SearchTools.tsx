@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Calculator, BookOpen } from "lucide-react";
+import { ArrowRight, Calculator, BookOpen, LifeBuoy } from "lucide-react";
 
 export function SearchToolCards() {
   return <>{[
     ["/penalty-rates-calculator", "Penalty rates calculator", "Estimate one segment of gross pay using your confirmed rate, hours and total multiplier.", Calculator],
     ["/award-pay-rates", "Find your award pay rates", "Coverage pointers and official rate tools for retail, hospitality and fast food.", BookOpen],
+    ["/recover-unpaid-wages", "How to recover unpaid wages", "A free guide to checking your pay, asking payroll and getting free Fair Work help.", LifeBuoy],
   ].map(([path, title, text, Icon]) => { const Mark = Icon as typeof Calculator; return <Link key={path as string} to={path as string} className="flex items-start gap-4 rounded-lg border border-border bg-card p-5 shadow-soft hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     <Mark className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden /><span className="min-w-0 flex-1"><span className="block font-bold">{title as string}</span><span className="mt-1 block text-sm text-ink-2">{text as string}</span></span><ArrowRight className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden />
   </Link>; })}</>;

@@ -1,4 +1,5 @@
 import SampleReport from "./features/v2/SampleReport";
+import RecoverUnpaidWages from "./features/v2/RecoverUnpaidWages";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -69,6 +70,7 @@ const App = () => (
             <Route path="/employers" element={<V2Employers />} />
             <Route path="/resources" element={<V2Resources />} />
             <Route path="/sample-report" element={<SampleReport />} />
+            <Route path="/recover-unpaid-wages" element={<RecoverUnpaidWages />} />
             <Route path="/penalty-rates-calculator" element={<PenaltyRatesCalculator />} />
             <Route path="/award-pay-rates" element={<AwardPayRates />} />
           </Route>

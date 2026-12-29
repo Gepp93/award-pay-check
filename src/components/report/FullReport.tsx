@@ -1,5 +1,6 @@
 import ReportEvidence from "./ReportEvidence";
-import { estimateDisplay, shiftRows, reportNotes, reportSources, EVIDENCE_CHECKLIST, payrollQuestion } from "./presentation";
+import { estimateDisplay, shiftRows, reportNotes, reportSources, EVIDENCE_CHECKLIST } from "./presentation";
+import { enquiryDraft, packFacts } from "./payrollPack";
 import { Button } from "@/components/ui/button";
 import { Download, CheckCircle, AlertCircle } from "lucide-react";
 import { jsPDF } from "jspdf";
@@ -263,7 +264,7 @@ export function buildPdf(result: any, shiftDetails: any, advancedPayslip: any) {
   if (!sources.length) para("No official source URL or effective rate date is recorded in this report. Confirm the applicable published award and historical pay guide with Fair Work.");
   sources.forEach(source => para(`${source.label}: ${source.url}${source.date ? ` · recorded effective date: ${source.date}` : ""}`));
   heading("Evidence checklist"); para(EVIDENCE_CHECKLIST);
-  heading("Payroll question template (edit before sharing)"); para(payrollQuestion(result));
+  heading("Payroll question template (edit before sharing)"); para(enquiryDraft(packFacts(result, shiftDetails)).body);
   // Recovery
   heading("Next steps");
   recoverySteps(result, owed).forEach((step, i) => {

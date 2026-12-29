@@ -127,6 +127,7 @@ export function V2Footer() {
           <Link to={site.pricing} className="opacity-80 hover:opacity-100">Pricing</Link>
           <Link to="/employers" className="opacity-80 hover:opacity-100">For Employers</Link>
           <Link to="/resources" className="opacity-80 hover:opacity-100">Free shift log and checklist</Link>
+          <Link to="/recover-unpaid-wages" className="opacity-80 hover:opacity-100">Recover unpaid wages guide</Link>
           <Link to="/contact" className="opacity-80 hover:opacity-100">Contact</Link>
         </nav>
         <p className="text-xs opacity-70">General information only, not legal advice. For help with a dispute, contact the Fair Work Ombudsman on 13 13 94.</p>

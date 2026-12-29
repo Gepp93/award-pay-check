@@ -43,6 +43,3 @@ export function reportSources(result: any) {
   });
 }
 export const EVIDENCE_CHECKLIST = "Keep payslips, rosters, time records, break records, bank payment records, your contract and classification details. Compare the same dates and gross-pay period before raising a question.";
-export function payrollQuestion(result: any) {
-  return `Hello payroll,\nCould you please review my pay for [pay period]? I would like to confirm my award, classification, employment type, recorded hours, breaks and the rates applied. An independent preliminary check shows ${estimateDisplay(result).amount}; this is an estimate, not a confirmed entitlement. I can provide my payslip and roster. Please explain any difference and any conditions this check has not assessed.\nThank you,\n[Your name]`;
-}
